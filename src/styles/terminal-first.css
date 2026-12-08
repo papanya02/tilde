@@ -64,6 +64,11 @@
   display: none;
 }
 
+.workspace.brief-hidden {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "terminal";
+}
+
 .mission-drawer {
   grid-area: mission;
   display: block;
@@ -242,6 +247,10 @@
 
   .mission-drawer {
     min-height: 0;
+  }
+
+  .workspace.brief-hidden {
+    grid-template-rows: minmax(0, 1fr);
   }
 
   .dossier-head {
