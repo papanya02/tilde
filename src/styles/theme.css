@@ -1,0 +1,93 @@
+:root {
+  color-scheme: dark;
+  --bg: #050706;
+  --bg-secondary: #090d0b;
+  --terminal-bg: #020403;
+  --green: #39ff88;
+  --green-secondary: #23c76b;
+  --green-muted: #719b80;
+  --text: #d8e4dc;
+  --text-secondary: #87948c;
+  --border: #193d29;
+  --border-soft: #11241a;
+  --danger: #ff6b7a;
+  --amber: #d6c47a;
+  --font-mono: "JetBrains Mono", "IBM Plex Mono", "Fira Code", "Courier New", monospace;
+  --font-display: "IBM Plex Mono", "JetBrains Mono", monospace;
+  --shadow-green: 0 0 24px rgba(57, 255, 136, 0.08);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow: hidden;
+}
+
+button {
+  font-family: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 1px solid var(--green);
+  outline-offset: 2px;
+}
+
+a {
+  color: inherit;
+}
+
+::selection {
+  background: rgba(57, 255, 136, 0.24);
+  color: #effff5;
+}
+
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #1b3325;
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #2b4b37;
+}
+
+.dim {
+  color: var(--text-secondary);
+}
+
+.muted {
+  color: var(--green-muted);
+}
+
+.eyebrow {
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  color: var(--green-muted);
+  text-transform: uppercase;
+}
