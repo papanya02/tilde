@@ -158,7 +158,7 @@ export function AcademyView({ academyProgress, terminalProgress, onOpenLegacy }:
                     <div><strong>{legacyCompleted}/{LEVELS.length}</strong><span>LEVELS COMPLETED</span></div>
                     <div className="academy-mini-progress"><i style={{ width: legacyPercent + "%" }} /></div>
                   </div>
-                  <div className="academy-path-tags"><span>16 LEVELS</span><span>SSH</span><span>VIRTUAL LINUX</span></div>
+                  <div className="academy-path-tags"><span>16 LEVELS</span><span>SSH</span><span>{CAMPAIGN_NAME}</span></div>
                   <button className="academy-primary-action" onClick={onOpenLegacy}>OPEN LINUX FUNDAMENTALS <b>→</b></button>
                 </article>
 
