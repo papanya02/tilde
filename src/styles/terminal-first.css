@@ -1,3 +1,5 @@
+@import url("https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&display=swap");
+
 /* Tilde terminal-first refresh.
    Keep the mission brief and interactive shell visible side by side. */
 
@@ -324,7 +326,6 @@
    coherent, softly glowing terminal desktop.
    -------------------------------------------------------------------------- */
 
-@import url("https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&display=swap");
 
 :root {
   --bg: #070d09;
