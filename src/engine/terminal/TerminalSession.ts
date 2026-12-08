@@ -251,9 +251,10 @@ export class TerminalSession {
       this.progress.saveRuntime(remote.account, runtime);
       this.remote = undefined;
       this.mode = "local";
-      output += "Connection to tilde.local closed.\n";
-      this.options.onStateChange?.();
+      output += "Connection to tilde.local closed.\\n";
     }
+    // Keep the mission panel in sync after every command, not just completion.
+    this.options.onStateChange?.();
     return { output, clear: result.clear };
   }
 
