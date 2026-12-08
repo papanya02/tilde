@@ -17,7 +17,7 @@ export function App() {
   const [selected, setSelected] = useState(() => progress.currentAccount());
   const [version, setVersion] = useState(0);
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [missionOpen, setMissionOpen] = useState(() => window.innerWidth > 1180);
+  const [missionOpen, setMissionOpen] = useState(() => window.innerWidth > 720);
   const [helpOpen, setHelpOpen] = useState(false);
   const [resetKey, setResetKey] = useState(0);
   const [connectedAccount, setConnectedAccount] = useState<string | null>(null);
@@ -73,6 +73,7 @@ export function App() {
               className="icon-button menu-button"
               onClick={() => setSidebarOpen(true)}
               aria-label="Open campaign menu"
+              aria-expanded={sidebarOpen}
             >
               ☰
             </button>
@@ -89,36 +90,25 @@ export function App() {
               <span className="topbar-progress-bar">
                 <span style={{ width: `${percent}%` }} />
               </span>
-              <span>
-                {String(completed).padStart(2, "0")}/{LEVELS.length}
-              </span>
+              <span>{String(completed).padStart(2, "0")}/{LEVELS.length}</span>
             </span>
-            <a
-              className="topbar-link hide-small"
-              href={GITHUB_REPO_URL}
-              target="_blank"
-              rel="noreferrer"
-            >
-              github ↗
+            <a className="topbar-link hide-small" href={GITHUB_REPO_URL} target="_blank" rel="noreferrer">
+              source ↗
             </a>
             <button
               className={`topbar-link mission-toggle ${missionOpen ? "is-active" : ""}`}
               onClick={() => setMissionOpen((open) => !open)}
               aria-expanded={missionOpen}
             >
-              {missionOpen ? "hide brief" : "brief"}
+              {missionOpen ? "hide brief" : "mission brief"}
             </button>
-            <button
-              className="icon-button"
-              onClick={() => setHelpOpen(true)}
-              aria-label="Help and about"
-            >
+            <button className="icon-button" onClick={() => setHelpOpen(true)} aria-label="Help and about">
               ?
             </button>
           </div>
         </header>
 
-        <div className="workspace">
+        <div className={`workspace ${missionOpen ? "brief-visible" : "brief-hidden"}`}>
           <TerminalView
             key={resetKey}
             progress={progress}
@@ -142,10 +132,6 @@ export function App() {
       </div>
 
       {sidebarOpen && <div className="drawer-backdrop" onClick={() => setSidebarOpen(false)} />}
-      {missionOpen && (
-        <div className="mission-backdrop" onClick={() => setMissionOpen(false)} aria-hidden="true" />
-      )}
-
       <HelpModal
         open={helpOpen}
         progress={progress}

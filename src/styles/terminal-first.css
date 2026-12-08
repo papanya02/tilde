@@ -1,0 +1,318 @@
+/* Tilde terminal-first refresh.
+   Keep the mission brief and interactive shell visible side by side. */
+
+.app-shell {
+  display: block;
+  background: #030604;
+}
+
+.app-main {
+  width: 100%;
+  height: 100%;
+}
+
+.sidebar {
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: min(292px, calc(100vw - 42px));
+  height: 100dvh;
+  transform: translateX(-102%);
+  transition: transform 180ms ease;
+  box-shadow: 18px 0 60px rgba(0, 0, 0, 0.45);
+  z-index: 60;
+}
+
+.drawer-open .sidebar {
+  transform: translateX(0);
+}
+
+.icon-button.sidebar-close,
+.menu-button {
+  display: inline-flex !important;
+}
+
+.drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 55;
+  background: rgba(0, 0, 0, 0.68);
+  backdrop-filter: blur(2px);
+}
+
+.topbar {
+  height: 48px;
+  padding-inline: 16px;
+  background: #050806;
+  border-bottom-color: #15251a;
+}
+
+.topbar-left,
+.topbar-right {
+  gap: 12px;
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(310px, 0.78fr) minmax(0, 1.55fr);
+  grid-template-areas: "mission terminal";
+  gap: 12px;
+  padding: 12px;
+  background: #030604;
+}
+
+.workspace::before {
+  display: none;
+}
+
+.workspace.brief-hidden {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "terminal";
+}
+
+.mission-drawer {
+  grid-area: mission;
+  display: block;
+  width: auto;
+  min-width: 0;
+  min-height: 0;
+  flex: initial;
+  z-index: 1;
+}
+
+.mission-drawer:not(.is-open) {
+  display: none;
+}
+
+.challenge-panel {
+  border: 1px solid #1b3324;
+  border-radius: 4px;
+  background: #070b08;
+  animation: none;
+}
+
+.dossier-head {
+  padding: 15px 16px 12px;
+  background: linear-gradient(110deg, rgba(48, 255, 126, 0.045), transparent 75%);
+}
+
+.dossier-head h1 {
+  font-size: clamp(18px, 1.6vw, 23px);
+  letter-spacing: -0.055em;
+}
+
+.mission-description {
+  max-width: 54ch;
+  font-size: 10.5px;
+  line-height: 1.65;
+}
+
+.dossier-body {
+  padding: 12px 16px 18px;
+}
+
+.section {
+  margin-top: 13px;
+}
+
+.objective-list {
+  gap: 4px;
+}
+
+.objective-list li {
+  font-size: 10px;
+}
+
+.dossier-details {
+  margin-top: 11px;
+  padding-top: 8px;
+}
+
+.hint {
+  padding: 6px 8px;
+}
+
+.terminal-panel {
+  grid-area: terminal;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  border: 1px solid #1b3324;
+  border-radius: 4px;
+  background: #020403;
+  box-shadow: 0 0 0 1px rgba(57, 255, 136, 0.025), 0 18px 55px rgba(0, 0, 0, 0.2);
+}
+
+.terminal-header {
+  height: 40px;
+  background: #080d09;
+  border-bottom-color: #1b3324;
+}
+
+.terminal-title {
+  color: #c4d9ca;
+  font-size: 10px;
+}
+
+.terminal-mode {
+  color: #64816e;
+}
+
+.terminal-stage {
+  padding: 18px 20px 10px;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(57, 255, 136, 0.035), transparent 58%),
+    #020403;
+}
+
+.terminal-panel::after {
+  inset: 40px 0 0;
+  opacity: 0.42;
+}
+
+.terminal-button {
+  border-radius: 2px;
+}
+
+.mission-backdrop {
+  display: none !important;
+}
+
+.status-bar {
+  flex-shrink: 0;
+}
+
+@media (max-width: 980px) {
+  .workspace {
+    grid-template-columns: minmax(275px, 0.82fr) minmax(0, 1.18fr);
+    gap: 9px;
+    padding: 9px;
+  }
+
+  .dossier-head {
+    padding: 12px 12px 10px;
+  }
+
+  .dossier-body {
+    padding: 10px 12px 14px;
+  }
+
+  .terminal-stage {
+    padding: 12px 12px 6px;
+  }
+
+  .topbar {
+    padding-inline: 10px;
+  }
+}
+
+@media (max-width: 720px) {
+  body {
+    overflow: hidden;
+  }
+
+  .topbar {
+    height: 44px;
+    gap: 8px;
+    padding-inline: 8px;
+  }
+
+  .topbar-left,
+  .topbar-right {
+    gap: 8px;
+  }
+
+  .topbar-campaign,
+  .topbar-progress-bar,
+  .hide-small {
+    display: none;
+  }
+
+  .topbar-progress {
+    font-size: 8px;
+  }
+
+  .topbar-link {
+    font-size: 8px;
+  }
+
+  .workspace {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(190px, 38%) minmax(250px, 1fr);
+    grid-template-areas:
+      "mission"
+      "terminal";
+    gap: 8px;
+    padding: 8px;
+  }
+
+  .mission-drawer {
+    min-height: 0;
+  }
+
+  .workspace.brief-hidden {
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .dossier-head {
+    padding: 10px 12px 8px;
+  }
+
+  .dossier-head h1 {
+    margin: 6px 0;
+    font-size: 17px;
+  }
+
+  .mission-description {
+    margin-top: 7px;
+    font-size: 9px;
+  }
+
+  .dossier-body {
+    padding: 8px 12px 12px;
+  }
+
+  .section {
+    margin-top: 10px;
+  }
+
+  .terminal-panel {
+    border-radius: 3px;
+  }
+
+  .terminal-stage {
+    padding: 8px 9px 4px;
+  }
+
+  .mission-toggle {
+    display: none;
+  }
+}
+
+@media (max-width: 420px) {
+  .topbar-name {
+    font-size: 12px;
+  }
+
+  .topbar-right {
+    gap: 6px;
+  }
+
+  .workspace {
+    grid-template-rows: minmax(175px, 36%) minmax(240px, 1fr);
+    padding: 6px;
+  }
+
+  .terminal-header {
+    padding-inline: 7px;
+  }
+
+  .terminal-mode {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar {
+    transition: none;
+  }
+}
