@@ -165,3 +165,37 @@
   .academy-local-status { margin-left:auto; }
   .academy-header-link { padding:8px 10px; }
 }
+
+
+/* Keep long Academy pages comfortably scrollable on desktop and mobile. */
+.academy-home,
+.academy-workspace {
+  box-sizing: border-box;
+  min-height: 100dvh;
+  height: auto;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #31583c #050a07;
+}
+.academy-home-footer span:last-child {
+  color: #819889;
+  letter-spacing: .08em;
+}
+.academy-home-footer {
+  margin-bottom: max(8px, env(safe-area-inset-bottom));
+}
+.academy-home::-webkit-scrollbar,
+.academy-workspace::-webkit-scrollbar {
+  width: 8px;
+}
+.academy-home::-webkit-scrollbar-track,
+.academy-workspace::-webkit-scrollbar-track {
+  background: #050a07;
+}
+.academy-home::-webkit-scrollbar-thumb,
+.academy-workspace::-webkit-scrollbar-thumb {
+  background: #31583c;
+  border: 2px solid #050a07;
+}
