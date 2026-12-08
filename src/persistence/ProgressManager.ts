@@ -77,6 +77,18 @@ export class ProgressManager {
     private levels: Record<string, LevelDefinition> = LEVEL_BY_ACCOUNT,
   ) {
     this.state = this.load();
+
+    // Recover missions saved by earlier builds where the UI reached 100%
+    // but completion was not committed to the campaign state.
+    for (const [account, saved] of Object.entries(this.state.accounts)) {
+      if (!saved.answerCorrect || this.isCompleted(account)) continue;
+      try {
+        this.ensureAccount(account);
+        this.checkCompletion(account);
+      } catch {
+        // A malformed or removed account save must not prevent the app booting.
+      }
+    }
   }
 
   private load(): SaveData {
