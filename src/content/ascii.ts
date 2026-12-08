@@ -97,7 +97,7 @@ export function localBanner(compact = false): string {
     `${GREEN}${TITLE}${RESET}`,
     `${GREEN_DIM}${scene(
       ["~ $ ssh tilde0@tilde.local", "> access granted_"],
-      "N I G H T   SHIFT",
+      "N I G H T   S H I F T",
     )}${RESET}`,
     "",
     `  ${WHITE}tilde${RESET} is a browser-based Linux wargame.`,
@@ -147,7 +147,7 @@ export function remoteBanner(
     `${GREEN}${TITLE}${RESET}`,
     `${GREEN_DIM}${scene(
       [`~ $ ssh ${account}@tilde.local`, "> session open_"],
-      "N I G H T   SHIFT",
+      "N I G H T   S H I F T",
     )}${RESET}`,
     "",
     `  ${WHITE}access granted${RESET}  ${DIM}//${RESET}  ${GREEN}${account}@tilde${RESET}`,
