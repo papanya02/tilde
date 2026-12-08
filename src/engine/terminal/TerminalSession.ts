@@ -245,7 +245,6 @@ export class TerminalSession {
       } else if (completion.campaignComplete) {
         output += this.campaignBanner();
       }
-      this.options.onStateChange?.();
     }
 
     if (result.disconnect) {
