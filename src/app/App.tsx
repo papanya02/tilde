@@ -23,7 +23,8 @@ export function App() {
   const [helpOpen, setHelpOpen] = useState(false);
   const [resetKey, setResetKey] = useState(0);
   const [connectedAccount, setConnectedAccount] = useState<string | null>(null);
-  const [academyOpen, setAcademyOpen] = useState(false);
+  // Academy is the product entry point; the legacy campaign is opened from its Linux track.
+  const [academyOpen, setAcademyOpen] = useState(true);
   const [academyProgress] = useState(() => new AcademyProgress(new LocalStorageAdapter()));
 
   const bump = useCallback(() => setVersion((value) => value + 1), []);
@@ -60,10 +61,18 @@ export function App() {
   const completed = progress.completedCount();
   const percent = Math.round((completed / LEVELS.length) * 100);
 
-  if (academyOpen) return <AcademyView academyProgress={academyProgress} terminalProgress={progress} onExit={() => setAcademyOpen(false)} />;
+  if (academyOpen) {
+    return (
+      <AcademyView
+        academyProgress={academyProgress}
+        terminalProgress={progress}
+        onOpenLegacy={() => setAcademyOpen(false)}
+      />
+    );
+  }
 
   return (
-    <div className={`app-shell ${sidebarOpen ? "drawer-open" : ""}`}>
+    <div className={"app-shell " + (sidebarOpen ? "drawer-open" : "")}>
       <Sidebar
         progress={progress}
         selected={selected}
@@ -92,9 +101,9 @@ export function App() {
           </div>
 
           <div className="topbar-right">
-            <span className="topbar-progress" title={`${completed} of 16 accounts complete`}>
+            <span className="topbar-progress" title={completed + " of 16 accounts complete"}>
               <span className="topbar-progress-bar">
-                <span style={{ width: `${percent}%` }} />
+                <span style={{ width: percent + "%" }} />
               </span>
               <span>{String(completed).padStart(2, "0")}/{LEVELS.length}</span>
             </span>
@@ -103,7 +112,7 @@ export function App() {
               source ↗
             </a>
             <button
-              className={`topbar-link mission-toggle ${missionOpen ? "is-active" : ""}`}
+              className={"topbar-link mission-toggle " + (missionOpen ? "is-active" : "")}
               onClick={() => setMissionOpen((open) => !open)}
               aria-expanded={missionOpen}
             >
@@ -115,7 +124,7 @@ export function App() {
           </div>
         </header>
 
-        <div className={`workspace ${missionOpen ? "brief-visible" : "brief-hidden"}`}>
+        <div className={"workspace " + (missionOpen ? "brief-visible" : "brief-hidden")}>
           <TerminalView
             key={resetKey}
             progress={progress}
@@ -123,7 +132,7 @@ export function App() {
             onConnectionChange={setConnectedAccount}
           />
 
-          <aside className={`mission-drawer ${missionOpen ? "is-open" : ""}`}>
+          <aside className={"mission-drawer " + (missionOpen ? "is-open" : "")}>
             <ChallengePanel
               key={selected}
               progress={progress}
