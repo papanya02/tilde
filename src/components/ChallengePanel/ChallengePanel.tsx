@@ -37,7 +37,7 @@ export function ChallengePanel({
   const previousAccount = level.level > 0 ? `tilde${level.level - 1}` : undefined;
   const manualChecks = progress.verificationChecks(account);
   const answerCorrect = Boolean(progress.accountProgress(account).answerCorrect);
-  const satisfied = evaluation.results.filter((result, index) =>
+  const satisfied = completed ? evaluation.results.length + 1 : evaluation.results.filter((result, index) =>
     result.satisfied || manualChecks[index],
   ).length + (answerCorrect ? 1 : 0);
   const total = evaluation.results.length + 1;
@@ -201,7 +201,7 @@ export function ChallengePanel({
                   }}
                 >
                   <label htmlFor="verification-answer">
-                    {level.nextAccount ? "Which account comes next?" : "Enter the final flag"}
+                    {level.nextAccount ? "Enter the recovered handover credential" : "Enter the final flag"}
                   </label>
                   <div className="verification-answer-row">
                     <input
@@ -211,7 +211,7 @@ export function ChallengePanel({
                         setAnswer(event.target.value);
                         setAnswerFeedback("");
                       }}
-                      placeholder={level.nextAccount ? "e.g. tilde1" : "TILDE{...}"}
+                      placeholder={level.nextAccount ? "handover password" : "TILDE{...}"}
                       disabled={answerCorrect || completed}
                       autoComplete="off"
                       spellCheck={false}
