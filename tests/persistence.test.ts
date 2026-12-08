@@ -36,9 +36,13 @@ describe("persistence", () => {
     const level = progress.level("tilde0")!;
     expect(progress.isCompleted("tilde0")).toBe(false);
 
+    // One objective is detected from terminal evidence; the learner
+    // manually confirms the remaining objectives in the mission checklist.
+    progress.recordEvents("tilde0", [{ type: "command", name: "pwd", args: [] }]);
     level.validation.forEach((_, index) => {
-      progress.setVerificationCheck("tilde0", index, true);
+      if (index !== 0) progress.setVerificationCheck("tilde0", index, true);
     });
+    expect(progress.evaluate("tilde0").results[0]?.satisfied).toBe(true);
     expect(progress.isCompleted("tilde0")).toBe(false);
     expect(progress.isUnlocked("tilde1")).toBe(false);
 
