@@ -1252,3 +1252,182 @@ button:active {
     transition-duration: 0.01ms !important;
   }
 }
+
+
+/* Interactive TryHackMe-style verification tasks */
+.interactive-check-list {
+  list-style: none;
+  margin: 0;
+  padding: 8px 0 4px;
+}
+
+.interactive-check-list > li {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 10px;
+  border: 1px solid #203427;
+  border-radius: 7px;
+  background: #09120c;
+  margin: 5px 0;
+  color: #b7cfbd;
+  transition: border-color 140ms ease, background 140ms ease;
+}
+
+.interactive-check-list > li:has(input:checked) {
+  border-color: #315a3b;
+  background: #0c1910;
+}
+
+.verification-task {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  flex: 1;
+  cursor: pointer;
+  min-width: 0;
+  line-height: 1.55;
+}
+
+.verification-task input[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: 0 0 15px;
+  width: 15px;
+  height: 15px;
+  margin: 1px 0 0;
+  border: 1px solid #52715a;
+  border-radius: 4px;
+  background: #07100a;
+  display: grid;
+  place-content: center;
+  cursor: pointer;
+  transition: background 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.verification-task input[type="checkbox"]::before {
+  content: "✓";
+  color: #06100a;
+  font: 700 11px/1 "JetBrains Mono", monospace;
+  transform: scale(0);
+  transition: transform 120ms ease;
+}
+
+.verification-task input[type="checkbox"]:checked {
+  border-color: #70ed98;
+  background: #70ed98;
+  box-shadow: 0 0 12px rgba(112, 237, 152, 0.18);
+}
+
+.verification-task input[type="checkbox"]:checked::before {
+  transform: scale(1);
+}
+
+.verification-task input[type="checkbox"]:disabled {
+  cursor: default;
+  opacity: 0.95;
+}
+
+.verification-task span {
+  color: inherit;
+}
+
+.interactive-check-list > li.done .verification-task span {
+  color: #a9d8b4;
+}
+
+.verification-source {
+  flex: 0 0 auto;
+  color: #70ed98;
+  font-size: 8px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding-top: 2px;
+}
+
+.verification-answer {
+  width: 100%;
+  display: grid;
+  gap: 8px;
+}
+
+.verification-answer > label {
+  color: #9cbea4;
+  font-size: 9px;
+  letter-spacing: 0.025em;
+}
+
+.verification-answer-row {
+  display: flex;
+  gap: 7px;
+}
+
+.verification-answer-row input {
+  flex: 1;
+  min-width: 0;
+  border: 1px solid #304a36;
+  border-radius: 6px;
+  background: #060d08;
+  color: #d3ead9;
+  padding: 8px 9px;
+  outline: none;
+  font: 10px "JetBrains Mono", monospace;
+}
+
+.verification-answer-row input:focus {
+  border-color: #70ed98;
+  box-shadow: 0 0 0 2px rgba(112, 237, 152, 0.09);
+}
+
+.verification-answer-row input::placeholder {
+  color: #526e59;
+}
+
+.verification-answer-row button {
+  flex: 0 0 auto;
+  border: 1px solid #416b4b;
+  border-radius: 6px;
+  background: #102017;
+  color: #9ce5ad;
+  padding: 7px 10px;
+  font: 9px "JetBrains Mono", monospace;
+  cursor: pointer;
+}
+
+.verification-answer-row button:hover:not(:disabled) {
+  border-color: #70ed98;
+  background: #163021;
+  color: #b9ffca;
+}
+
+.verification-answer-row button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.answer-feedback {
+  font-size: 9px;
+}
+
+.answer-feedback.success {
+  color: #70ed98;
+}
+
+.answer-feedback.error {
+  color: #ffb36b;
+}
+
+@media (max-width: 420px) {
+  .interactive-check-list > li {
+    padding: 8px;
+  }
+
+  .verification-answer-row {
+    flex-direction: column;
+  }
+
+  .verification-answer-row button {
+    min-height: 34px;
+  }
+}
