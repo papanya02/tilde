@@ -7,6 +7,7 @@ import type { Identity } from "../../types/user";
 export type EngineEvent =
   | { type: "command"; name: string; args: string[] }
   | { type: "file-read"; path: string }
+  | { type: "file-modified"; path: string }
   | { type: "http"; method: string; path: string; status: number }
   | { type: "service"; service: string; status: string }
   | { type: "extracted"; path: string }

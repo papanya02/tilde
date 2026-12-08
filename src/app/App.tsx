@@ -9,6 +9,8 @@ import { StatusBar } from "../components/StatusBar/StatusBar";
 import { HelpModal } from "../components/HelpModal/HelpModal";
 import { GITHUB_REPO_URL } from "../config";
 import { LEVELS } from "../challenges/campaign";
+import { AcademyProgress } from "../academy/progress";
+import { AcademyView } from "../components/Academy/AcademyView";
 
 export function App() {
   const [progress] = useState(
@@ -21,6 +23,8 @@ export function App() {
   const [helpOpen, setHelpOpen] = useState(false);
   const [resetKey, setResetKey] = useState(0);
   const [connectedAccount, setConnectedAccount] = useState<string | null>(null);
+  const [academyOpen, setAcademyOpen] = useState(false);
+  const [academyProgress] = useState(() => new AcademyProgress(new LocalStorageAdapter()));
 
   const bump = useCallback(() => setVersion((value) => value + 1), []);
 
@@ -55,6 +59,8 @@ export function App() {
   void version;
   const completed = progress.completedCount();
   const percent = Math.round((completed / LEVELS.length) * 100);
+
+  if (academyOpen) return <AcademyView academyProgress={academyProgress} terminalProgress={progress} onExit={() => setAcademyOpen(false)} />;
 
   return (
     <div className={`app-shell ${sidebarOpen ? "drawer-open" : ""}`}>
@@ -92,6 +98,7 @@ export function App() {
               </span>
               <span>{String(completed).padStart(2, "0")}/{LEVELS.length}</span>
             </span>
+            <button className="topbar-link" onClick={() => setAcademyOpen(true)}>academy</button>
             <a className="topbar-link hide-small" href={GITHUB_REPO_URL} target="_blank" rel="noreferrer">
               source ↗
             </a>

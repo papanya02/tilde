@@ -599,6 +599,7 @@ export const sed: Command = {
           read.node.content = read.node.content.replace(expression.pattern, expression.replacement);
           read.node.size = undefined;
           read.node.mtime = Date.now();
+          ctx.emit({ type: "file-modified", path: read.path });
         } else {
           stdout += read.node.content.replace(expression.pattern, expression.replacement);
         }

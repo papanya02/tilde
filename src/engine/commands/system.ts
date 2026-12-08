@@ -6,6 +6,21 @@ import { fsFail, simpleError } from "./helpers";
 
 const KERNEL = "6.1.0-18-amd64";
 
+export const date: Command = {
+  name: "date", usage: "date", description: "Print the simulated system date.",
+  run() { return ok("Mon Dec 08 00:20:01 UTC 2026\n"); },
+};
+
+export const last: Command = {
+  name: "last", usage: "last", description: "Show recent simulated login records.",
+  run(ctx) {
+    const auth = ctx.vfs.readRaw("/var/log/auth.log") ?? "";
+    const rows = auth.split("\n").filter((line) => line.includes("Accepted") && line.includes(" for "));
+    if (!rows.length) return ok("wtmp begins Mon Dec 08 00:00:00 2026\n");
+    return ok(rows.map((row) => { const match = /Accepted \w+ for (\S+) from (\S+)/.exec(row); return match ? `${match[1].padEnd(12)} pts/1        ${match[2]}       Mon Dec 08 00:15   still logged in` : row; }).join("\n") + "\n");
+  },
+};
+
 export const uname: Command = {
   name: "uname",
   usage: "uname [-a] [-s] [-n] [-r] [-m]",
@@ -102,6 +117,25 @@ function timestamp(): string {
 
 function restartService(ctx: CommandContext, service: ServiceState): { message: string; code: number } {
   const config = service.configPath ? ctx.vfs.readRaw(service.configPath) : undefined;
+  if (service.name === "archive-sync.service") {
+    const retry = config ? /^retry_limit=(.+)$/m.exec(config)?.[1]?.trim() : undefined;
+    const valid = Boolean(retry && /^[1-9]\d*$/.test(retry));
+    const stamp = timestamp();
+    if (!valid) {
+      service.status = "failed";
+      service.mainPid = undefined;
+      service.since = stamp;
+      service.logs.push({ timestamp: stamp, message: `Invalid configuration: retry_limit=${retry ?? "(missing)"}; expected positive integer.` });
+      ctx.emit({ type: "service", service: service.name, status: "failed" });
+      return { message: `Job for ${service.name} failed because its configuration is invalid.\nSee "journalctl -u ${service.name}" for details.\n`, code: 1 };
+    }
+    service.status = "active";
+    service.mainPid = 612;
+    service.since = stamp;
+    service.logs.push({ timestamp: stamp, message: `Started Archive synchronization daemon with retry_limit=${retry}.` });
+    ctx.emit({ type: "service", service: service.name, status: "active" });
+    return { message: "Active: active (running)\n", code: 0 };
+  }
   const keyMatch = config ? /^KeyFile=(.+)$/m.exec(config) : null;
   const configured = keyMatch ? keyMatch[1].trim() : service.keyFile ?? "";
   service.keyFile = configured;
@@ -175,6 +209,7 @@ export const systemctl: Command = {
       return simpleError(`Unit ${normalizeUnit(unitName)} could not be found.`);
     }
     if (verb === "status") {
+      ctx.emit({ type: "service", service: service.name, status: service.status });
       const activeLine =
         service.status === "active"
           ? `     Active: active (running) since ${service.since}; 2h 4min ago`
@@ -195,6 +230,12 @@ export const systemctl: Command = {
       }
       return { stdout: out, code: service.status === "active" ? 0 : 3 };
     }
+    if (verb === "reset-failed") {
+      if (service.status === "failed") service.status = "inactive";
+      service.logs.push({ timestamp: timestamp(), message: "Reset failed state." });
+      ctx.emit({ type: "service", service: service.name, status: "inactive" });
+      return ok();
+    }
     if (verb === "restart" || verb === "start") {
       const result = restartService(ctx, service);
       return { stdout: result.message, code: result.code };
@@ -207,6 +248,9 @@ export const systemctl: Command = {
     }
     if (verb === "is-active") {
       return { stdout: `${service.status}\n`, code: service.status === "active" ? 0 : 3 };
+    }
+    if (verb === "is-enabled") {
+      return { stdout: `${service.enabled ? "enabled" : "disabled"}\n`, code: service.enabled ? 0 : 1 };
     }
     if (verb === "enable" || verb === "disable") {
       service.enabled = verb === "enable";

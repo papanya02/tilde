@@ -5,21 +5,24 @@ import { WebLinksAddon } from "@xterm/addon-web-links";
 import "@xterm/xterm/css/xterm.css";
 import type { ProgressManager } from "../../persistence/ProgressManager";
 import { TerminalSession } from "../../engine/terminal/TerminalSession";
+import { ScenarioSession } from "../../academy/runtime/ScenarioSession";
+import type { BrowserSimulationRuntime } from "../../academy/runtime/BrowserSimulationRuntime";
 
 interface TerminalViewProps {
   progress: ProgressManager;
   onGameChange: () => void;
   onConnectionChange?: (account: string | null) => void;
+  academyRuntime?: BrowserSimulationRuntime;
 }
 
 function toCrlf(text: string): string {
   return text.replace(/\r?\n/g, "\r\n");
 }
 
-export function TerminalView({ progress, onGameChange, onConnectionChange }: TerminalViewProps) {
+export function TerminalView({ progress, onGameChange, onConnectionChange, academyRuntime }: TerminalViewProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const termRef = useRef<Terminal | null>(null);
-  const sessionRef = useRef<TerminalSession | null>(null);
+  const sessionRef = useRef<TerminalSession | ScenarioSession | null>(null);
   const insertRef = useRef<(text: string) => void>(() => {});
   const clearRef = useRef<() => void>(() => {});
   const disconnectRef = useRef<() => void>(() => {});
@@ -75,17 +78,17 @@ export function TerminalView({ progress, onGameChange, onConnectionChange }: Ter
     let cursor = 0;
     let passwordBuffer = "";
 
-    const session = new TerminalSession({
-      progress,
-      compact,
-      onStateChange: () => {
-        if (disposed) return;
-        setConnected(session.mode === "connected");
-        setConnectedAccount(session.connectedAccount);
-        onConnectionChange?.(session.connectedAccount);
-        onGameChange();
-      },
-    });
+    let session: TerminalSession | ScenarioSession;
+    const stateChange = () => {
+      if (disposed) return;
+      setConnected(session.mode === "connected");
+      setConnectedAccount(session.connectedAccount);
+      onConnectionChange?.(session.connectedAccount);
+      onGameChange();
+    };
+    session = academyRuntime
+      ? new ScenarioSession(academyRuntime, stateChange)
+      : new TerminalSession({ progress, compact, onStateChange: stateChange });
     sessionRef.current = session;
 
     const write = (text: string) => {

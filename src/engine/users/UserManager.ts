@@ -59,14 +59,22 @@ export class UserManager {
     }
   }
 
-  private addUser(u: UserRecord) {
-    this.users.set(u.name, u);
-    this.usersByUid.set(u.uid, u);
+  addUser(u: UserRecord): void {
+    this.addUserRecord(u);
   }
 
   private addGroup(g: GroupRecord) {
     this.groups.set(g.name, g);
     this.groupsByGid.set(g.gid, g);
+  }
+
+  addGroupRecord(g: GroupRecord): void {
+    if (!this.groups.has(g.name)) this.addGroup(g);
+  }
+
+  private addUserRecord(u: UserRecord): void {
+    this.users.set(u.name, u);
+    this.usersByUid.set(u.uid, u);
   }
 
   getUser(name: string): UserRecord | undefined {
