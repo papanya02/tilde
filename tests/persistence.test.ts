@@ -59,6 +59,24 @@ describe("persistence", () => {
     expect(restored.accountProgress("tilde0").answerCorrect).toBe(true);
   });
 
+  it("recovers a fully verified legacy save on reload", () => {
+    const { progress, storage, users } = makeProgress();
+    const level = progress.level("tilde0")!;
+    level.validation.forEach((_, index) => {
+      progress.setVerificationCheck("tilde0", index, true);
+    });
+
+    // Simulate an older build that saved the visible 7/7 state and answer,
+    // but failed to commit the campaign completion/unlock.
+    const raw = JSON.parse(storage.getItem(SAVE_KEY)!);
+    raw.accounts.tilde0.answerCorrect = true;
+    storage.setItem(SAVE_KEY, JSON.stringify(raw));
+
+    const restored = new ProgressManager(storage, users);
+    expect(restored.isCompleted("tilde0")).toBe(true);
+    expect(restored.isUnlocked("tilde1")).toBe(true);
+  });
+
   it("keeps account filesystem changes across a reload", () => {
     const { progress, storage, users } = makeProgress();
     const session = connect(progress, "tilde0");
