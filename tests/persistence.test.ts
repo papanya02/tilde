@@ -30,6 +30,29 @@ describe("persistence", () => {
     expect(restored.isUnlocked("tilde1")).toBe(true);
   });
 
+  it("completes a mission immediately from its interactive checklist and answer", () => {
+    const { progress, storage, users } = makeProgress();
+    const level = progress.level("tilde0")!;
+    expect(progress.isCompleted("tilde0")).toBe(false);
+
+    level.validation.forEach((_, index) => {
+      progress.setVerificationCheck("tilde0", index, true);
+    });
+    expect(progress.isCompleted("tilde0")).toBe(false);
+    expect(progress.isUnlocked("tilde1")).toBe(false);
+
+    expect(progress.submitVerificationAnswer("tilde0", "not-the-next-account")).toBe(false);
+    expect(progress.isCompleted("tilde0")).toBe(false);
+    expect(progress.submitVerificationAnswer("tilde0", " TILDE1 ")).toBe(true);
+    expect(progress.isCompleted("tilde0")).toBe(true);
+    expect(progress.isUnlocked("tilde1")).toBe(true);
+
+    const restored = new ProgressManager(storage, users);
+    expect(restored.isCompleted("tilde0")).toBe(true);
+    expect(restored.verificationChecks("tilde0").every(Boolean)).toBe(true);
+    expect(restored.accountProgress("tilde0").answerCorrect).toBe(true);
+  });
+
   it("keeps account filesystem changes across a reload", () => {
     const { progress, storage, users } = makeProgress();
     const session = connect(progress, "tilde0");
