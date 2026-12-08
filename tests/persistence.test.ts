@@ -54,7 +54,7 @@ describe("persistence", () => {
 
     const restored = new ProgressManager(storage, users);
     expect(restored.isCompleted("tilde0")).toBe(true);
-    expect(restored.verificationChecks("tilde0")[0]).toBeUndefined();
+    expect(restored.verificationChecks("tilde0")[0]).toBeNull();
     expect(restored.verificationChecks("tilde0").slice(1).every(Boolean)).toBe(true);
     expect(restored.accountProgress("tilde0").answerCorrect).toBe(true);
   });
