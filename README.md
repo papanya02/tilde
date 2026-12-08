@@ -111,7 +111,7 @@ When the mission's verification rules are satisfied, the terminal prints a compl
 
 ## BROKEN SYSTEMS
 
-![BROKEN SYSTEMS mission catalog](docs/screenshots/broken-systems.png)
+![BROKEN SYSTEMS mission catalog](docs/screenshots/linux-track.png)
 
 **BROKEN SYSTEMS** is a scenario-driven Linux and infrastructure investigation program.
 
