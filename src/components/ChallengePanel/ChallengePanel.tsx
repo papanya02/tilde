@@ -117,11 +117,11 @@ export function ChallengePanel({
 
         {completed && (
           <div className="complete-banner">
-            <div className="complete-title">[✓] LEVEL COMPLETE</div>
+            <div className="complete-title">[✓] MISSION COMPLETED</div>
             {level.nextAccount ? (
               <>
-                <div>Next account unlocked: {level.nextAccount}</div>
-                <div className="complete-note">Use the recovered password to continue.</div>
+                <div className="complete-unlocked">NEXT STATION UNLOCKED ▸ {level.nextAccount}</div>
+                <div className="complete-note">Credential accepted. Connect to the next account when you are ready.</div>
               </>
             ) : (
               <div className="complete-note">
