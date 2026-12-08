@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { makeProgress, connect } from "./helpers";
 import { ProgressManager } from "../src/persistence/ProgressManager";
 import { SAVE_KEY } from "../src/persistence/ProgressManager";
+import { passwordFor } from "../src/challenges/credentials";
 
 function completeFirst(progress: ProgressManager) {
   const session = connect(progress, "tilde0");
@@ -43,7 +44,7 @@ describe("persistence", () => {
 
     expect(progress.submitVerificationAnswer("tilde0", "not-the-next-account")).toBe(false);
     expect(progress.isCompleted("tilde0")).toBe(false);
-    expect(progress.submitVerificationAnswer("tilde0", " TILDE1 ")).toBe(true);
+    expect(progress.submitVerificationAnswer("tilde0", ` ${passwordFor("tilde1")} `)).toBe(true);
     expect(progress.isCompleted("tilde0")).toBe(true);
     expect(progress.isUnlocked("tilde1")).toBe(true);
 
