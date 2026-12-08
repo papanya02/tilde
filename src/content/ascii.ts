@@ -16,7 +16,6 @@ const TITLE = String.raw`████████╗██╗██╗     █�
    ██║   ██║███████╗██████╔╝███████╗
    ╚═╝   ╚═╝╚══════╝╚═════╝ ╚══════╝`;
 
-/* Narrow variant for phones and side-by-side terminals: max line 41 cols. */
 const TITLE_SMALL = String.raw`████  ██  ██    ███   ████
  ██   ██  ██    ██ █  ██
  ██   ██  ██    ██ █  ███
@@ -24,20 +23,20 @@ const TITLE_SMALL = String.raw`████  ██  ██    ███   █�
  ██   ██  ████  ███   ████`;
 
 function scene(lines: [string, string], tag: string): string {
-  const width = 38;
-  const fit = (line: string) => line.slice(0, width).padEnd(width, " ");
-  const lid = "_".repeat(width + 6);
-  const empty = " ".repeat(width + 4);
+  const fit = (line: string) => line.slice(0, 34).padEnd(34, " ");
   return [
-    `      .          *           .          *`,
-    `  *       ${lid}       .`,
-    `      .   /${empty}\\   *`,
-    `         |  ${fit(lines[0])}  |`,
-    `         |  ${fit(lines[1])}  |`,
-    `          \\${lid}/`,
-    `              \\    |    |    |    /`,
-    `               \\___|____|____|___/`,
-    `   .        ${tag}        *`,
+    "      .--------------------------------------.",
+    "      |  +------------------------------+    |",
+    `      |  |  ${fit(lines[0])}  |    |`,
+    `      |  |  ${fit(lines[1])}  |    |`,
+    "      |  +------------------------------+    |",
+    "      '-------------------+------------------'",
+    "                          |",
+    "                    .-----+-----.",
+    "                    |  _  _  _  |",
+    "                    '-----------'",
+    `       .  ${tag}  .`,
+    "             // HELLO, WORLD!_",
   ].join("\n");
 }
 
@@ -49,7 +48,6 @@ function compactRule(): string {
   return `${GREEN_FAINT}  ${"─".repeat(40)}${RESET}`;
 }
 
-/* Hard terminals do not reflow prose; wrap the MOTD ourselves on narrow screens. */
 function wrapText(text: string, width: number): string {
   return text
     .split("\n")
@@ -99,7 +97,7 @@ export function localBanner(compact = false): string {
     `${GREEN}${TITLE}${RESET}`,
     `${GREEN_DIM}${scene(
       ["~ $ ssh tilde0@tilde.local", "> access granted_"],
-      "N I G H T   S H I F T",
+      "N I G H T   SHIFT",
     )}${RESET}`,
     "",
     `  ${WHITE}tilde${RESET} is a browser-based Linux wargame.`,
@@ -148,8 +146,8 @@ export function remoteBanner(
     "",
     `${GREEN}${TITLE}${RESET}`,
     `${GREEN_DIM}${scene(
-      [`~ $ ssh ${account}@tilde.local`, `> session open_`],
-      "N I G H T   S H I F T",
+      [`~ $ ssh ${account}@tilde.local`, "> session open_"],
+      "N I G H T   SHIFT",
     )}${RESET}`,
     "",
     `  ${WHITE}access granted${RESET}  ${DIM}//${RESET}  ${GREEN}${account}@tilde${RESET}`,
