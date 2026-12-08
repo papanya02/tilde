@@ -337,51 +337,8 @@ Real local environments are intended to be opt-in. The browser-only Academy will
 
 See the [Academy roadmap](docs/ACADEMY_ROADMAP.md), [platform architecture](docs/PLATFORM_ARCHITECTURE.md), [engine architecture](docs/ARCHITECTURE.md), [command reference](docs/COMMANDS.md) and [safety model](docs/SAFETY_MODEL.md).
 
-## Contributing
-
-TILDE is an independent open-source project, and contributions are welcome.
-
-You can help with:
-
-- Bug reports and reproducible test cases.
-- Shell and virtual-system improvements.
-- New original mission scenarios.
-- Objective validators and evidence handling.
-- Documentation, accessibility and mobile usability.
-- New learning domains and mission packs.
-
-Please read the architecture and roadmap before making larger changes.
-
-[Contribute on GitHub](https://github.com/papanya02/tilde) · [Open an issue](https://github.com/papanya02/tilde/issues)
-
 ## Support
 
 If you find TILDE useful and want to support its continued development, you can contribute through GitHub Sponsors.
 
 [**Support TILDE development →**](https://github.com/sponsors/papanya02)
-
-## Credits
-
-Designed and developed by **[Andrii Tyshkevych](https://github.com/papanya02)**.
-
-Built with React, TypeScript, Vite and xterm.js.
-
-Inspired by hands-on Linux learning environments, cybersecurity wargames and the open-source security community.
-
-## License
-
-See [LICENSE](LICENSE) for the license terms.
-
----
-
-<div align="center">
-
-**~ TILDE**
-
-*Explore beyond the prompt.*
-
-[Launch Academy](https://papanya02.github.io/tilde/) · [GitHub](https://github.com/papanya02/tilde) · [Donate](https://github.com/sponsors/papanya02)
-
-Andrii Tyshkevych · 2026
-
-</div>
