@@ -138,6 +138,7 @@ export class ProgressManager {
     const level = this.level(account);
     if (!level) return false;
     const expected = level.nextAccount ? passwordFor(level.nextAccount) : FINAL_FLAG;
+    if (!expected) return false;
     const correct = answer.trim().toLowerCase() === expected.toLowerCase();
     const progress = this.accountProgress(account);
     if (correct && !progress.answerCorrect) {
