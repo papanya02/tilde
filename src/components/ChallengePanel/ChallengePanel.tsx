@@ -18,6 +18,8 @@ export function ChallengePanel({
   onClose,
 }: ChallengePanelProps) {
   const [copied, setCopied] = useState(false);
+  const [answer, setAnswer] = useState("");
+  const [answerFeedback, setAnswerFeedback] = useState<"correct" | "incorrect" | "">("");
   const level = progress.level(account);
   if (!level) {
     return (
@@ -33,8 +35,12 @@ export function ChallengePanel({
   const hintCount = progress.hintCount(account);
   const status = completed ? "COMPLETE" : unlocked ? "CURRENT" : "LOCKED";
   const previousAccount = level.level > 0 ? `tilde${level.level - 1}` : undefined;
-  const satisfied = evaluation.results.filter((result) => result.satisfied).length;
-  const total = evaluation.results.length;
+  const manualChecks = progress.verificationChecks(account);
+  const answerCorrect = Boolean(progress.accountProgress(account).answerCorrect);
+  const satisfied = evaluation.results.filter((result, index) =>
+    result.satisfied || manualChecks[index],
+  ).length + (answerCorrect ? 1 : 0);
+  const total = evaluation.results.length + 1;
   const verifyPercent = total === 0 ? 100 : Math.round((satisfied / total) * 100);
   const command = `ssh ${level.account}@tilde.local -p 2222`;
 
@@ -154,7 +160,7 @@ export function ChallengePanel({
         </div>
 
         {unlocked && (
-          <details className="dossier-details">
+          <details className="dossier-details" open>
             <summary>
               <span className="details-marker" aria-hidden="true" />
               <span>verification detail</span>
@@ -162,16 +168,62 @@ export function ChallengePanel({
                 {satisfied}/{total}
               </span>
             </summary>
-            <ul className="check-list">
-              {(completed
-                ? evaluation.results.map((result) => ({ ...result, satisfied: true }))
-                : evaluation.results
-              ).map((result, index) => (
-                <li key={`${result.label}-${index}`} className={result.satisfied ? "done" : ""}>
-                  <span className="check-box">{result.satisfied ? "✓" : "·"}</span>
-                  <span>{result.label}</span>
-                </li>
-              ))}
+            <ul className="check-list interactive-check-list">
+              {evaluation.results.map((result, index) => {
+                const checked = completed || result.satisfied || Boolean(manualChecks[index]);
+                return (
+                  <li key={`${result.label}-${index}`} className={checked ? "done" : ""}>
+                    <label className="verification-task">
+                      <input
+                        type="checkbox"
+                        checked={checked}
+                        disabled={completed || result.satisfied}
+                        onChange={(event) => {
+                          progress.setVerificationCheck(account, index, event.target.checked);
+                          onProgressChange();
+                        }}
+                      />
+                      <span>{result.label}</span>
+                    </label>
+                    {result.satisfied && <span className="verification-source">detected</span>}
+                  </li>
+                );
+              })}
+              <li className={answerCorrect || completed ? "done" : ""}>
+                <form
+                  className="verification-answer"
+                  onSubmit={(event) => {
+                    event.preventDefault();
+                    const correct = progress.submitVerificationAnswer(account, answer);
+                    setAnswerFeedback(correct ? "correct" : "incorrect");
+                    if (correct) setAnswer("");
+                    onProgressChange();
+                  }}
+                >
+                  <label htmlFor="verification-answer">
+                    {level.nextAccount ? "Which account comes next?" : "Enter the final flag"}
+                  </label>
+                  <div className="verification-answer-row">
+                    <input
+                      id="verification-answer"
+                      value={answer}
+                      onChange={(event) => {
+                        setAnswer(event.target.value);
+                        setAnswerFeedback("");
+                      }}
+                      placeholder={level.nextAccount ? "e.g. tilde1" : "TILDE{...}"}
+                      disabled={answerCorrect || completed}
+                      autoComplete="off"
+                      spellCheck={false}
+                    />
+                    <button type="submit" disabled={answerCorrect || completed || !answer.trim()}>
+                      {answerCorrect || completed ? "verified ✓" : "check answer"}
+                    </button>
+                  </div>
+                  {answerFeedback === "correct" && <span className="answer-feedback success">Correct answer — saved.</span>}
+                  {answerFeedback === "incorrect" && <span className="answer-feedback error">Not quite. Check the handover notes and try again.</span>}
+                </form>
+              </li>
             </ul>
           </details>
         )}
