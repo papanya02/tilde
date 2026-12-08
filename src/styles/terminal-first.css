@@ -26,7 +26,7 @@
   transform: translateX(0);
 }
 
-.sidebar-close,
+.icon-button.sidebar-close,
 .menu-button {
   display: inline-flex !important;
 }
