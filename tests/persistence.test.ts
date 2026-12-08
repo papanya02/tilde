@@ -38,7 +38,7 @@ describe("persistence", () => {
 
     // One objective is detected from terminal evidence; the learner
     // manually confirms the remaining objectives in the mission checklist.
-    progress.recordEvents("tilde0", [{ type: "command", name: "pwd", args: [] }]);
+    progress.recordEvents("tilde0", [{ type: "command", name: "pwd", args: ["-P"] }]);
     level.validation.forEach((_, index) => {
       if (index !== 0) progress.setVerificationCheck("tilde0", index, true);
     });
