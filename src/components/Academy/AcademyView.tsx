@@ -199,12 +199,12 @@ export function AcademyView({ academyProgress, terminalProgress, onOpenLegacy }:
               <button className="academy-back-link" onClick={() => setActiveDomain(null)}>← BACK TO ALL ACADEMIES</button>
             </section>
           )}
-          <footer className="academy-home-footer">
-            <span>BUILT FOR HANDS-ON LEARNING · BROWSER SIMULATION</span>
-            <span>Andrii Tyshkevych 2026</span>
-          </footer>
         </>
       )}
+      <footer className="academy-home-footer">
+        <span>BUILT FOR HANDS-ON LEARNING · BROWSER SIMULATION</span>
+        <span>Andrii Tyshkevych 2026</span>
+      </footer>
     </main>
   );
 }
@@ -260,6 +260,10 @@ function MissionWorkspace({ mission, academyProgress, terminalProgress, onBack }
           {reportRequired && <ReportForm mission={mission} report={report} onSubmit={submit} />}
         </section>
       </div>
+      <footer className="academy-home-footer">
+        <span>TILDE CYBERSECURITY ACADEMY</span>
+        <span>Andrii Tyshkevych 2026</span>
+      </footer>
     </main>
   );
 }
