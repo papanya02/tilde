@@ -6,7 +6,7 @@ import { MissionLifecycle } from "../../academy/missions/MissionLifecycle";
 import { TerminalView } from "../Terminal/TerminalView";
 import type { ProgressManager } from "../../persistence/ProgressManager";
 import { LEVELS, CAMPAIGN_NAME } from "../../challenges/campaign";
-import { GITHUB_REPO_URL, GITHUB_PROFILE_URL } from "../../config";
+import { GITHUB_REPO_URL } from "../../config";
 
 interface Props {
   academyProgress: AcademyProgress;
@@ -201,7 +201,7 @@ export function AcademyView({ academyProgress, terminalProgress, onOpenLegacy }:
           )}
           <footer className="academy-home-footer">
             <span>BUILT FOR HANDS-ON LEARNING · BROWSER SIMULATION</span>
-            <span>© 2026 ANDRII TYSHKEVYCH</span>
+            <span>Andrii Tyshkevych 2026</span>
           </footer>
         </>
       )}
