@@ -20,6 +20,8 @@ export interface AccountProgress {
   history: string[];
   completed: boolean;
   completedAt?: number;
+  verified?: boolean[];
+  answerCorrect?: boolean;
   fs?: SerializedFs;
   system?: VirtualSystem;
 }
@@ -62,7 +64,7 @@ export function createDefaultSave(): SaveData {
 }
 
 function emptyAccount(): AccountProgress {
-  return { evidence: {}, hintsUsed: 0, history: [], completed: false };
+  return { evidence: {}, hintsUsed: 0, history: [], completed: false, verified: [], answerCorrect: false };
 }
 
 export class ProgressManager {
@@ -117,6 +119,33 @@ export class ProgressManager {
 
   isCompleted(account: string): boolean {
     return this.state.completed.includes(account);
+  }
+
+  verificationChecks(account: string): boolean[] {
+    return [...(this.accountProgress(account).verified ?? [])];
+  }
+
+  setVerificationCheck(account: string, index: number, checked: boolean): CompletionResult {
+    const progress = this.accountProgress(account);
+    const checks = [...(progress.verified ?? [])];
+    checks[index] = checked;
+    progress.verified = checks;
+    this.persist();
+    return this.checkCompletion(account);
+  }
+
+  submitVerificationAnswer(account: string, answer: string): boolean {
+    const level = this.level(account);
+    if (!level) return false;
+    const expected = level.nextAccount ?? FINAL_FLAG;
+    const correct = answer.trim().toLowerCase() === expected.toLowerCase();
+    const progress = this.accountProgress(account);
+    if (correct && !progress.answerCorrect) {
+      progress.answerCorrect = true;
+      this.persist();
+      this.checkCompletion(account);
+    }
+    return correct;
   }
 
   isKnownAccount(account: string): boolean {
@@ -242,8 +271,17 @@ export class ProgressManager {
     const level = this.level(account);
     const already = this.isCompleted(account);
     const evaluation = this.evaluate(account);
-    if (!level || !evaluation.complete) {
-      return { firstCompletion: false, complete: evaluation.complete, campaignComplete: this.state.campaignComplete };
+    const progress = level ? this.accountProgress(account) : undefined;
+    const checks = progress?.verified ?? [];
+    const selfVerified = Boolean(
+      level &&
+      level.validation.length > 0 &&
+      level.validation.every((_, index) => checks[index] === true) &&
+      progress?.answerCorrect,
+    );
+    const complete = evaluation.complete || selfVerified;
+    if (!level || !complete) {
+      return { firstCompletion: false, complete, campaignComplete: this.state.campaignComplete };
     }
     if (already) {
       return {
@@ -253,9 +291,9 @@ export class ProgressManager {
         campaignComplete: this.state.campaignComplete,
       };
     }
-    const progress = this.accountProgress(account);
-    progress.completed = true;
-    progress.completedAt = Date.now();
+    const completionProgress = this.accountProgress(account);
+    completionProgress.completed = true;
+    completionProgress.completedAt = Date.now();
     if (!this.state.completed.includes(account)) this.state.completed.push(account);
     if (level.nextAccount && !this.state.unlocked.includes(level.nextAccount)) {
       this.state.unlocked.push(level.nextAccount);
