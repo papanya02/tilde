@@ -274,12 +274,17 @@ export class ProgressManager {
     const evaluation = this.evaluate(account);
     const progress = level ? this.accountProgress(account) : undefined;
     const checks = progress?.verified ?? [];
-    const selfVerified = Boolean(
+    // A task can be completed either by terminal evidence or by the
+    // learner's explicit checklist confirmation. The UI displays both as
+    // checked, so completion must use that same combined truth.
+    const allTasksVerified = Boolean(
       level &&
       level.validation.length > 0 &&
-      level.validation.every((_, index) => checks[index] === true) &&
-      progress?.answerCorrect,
+      level.validation.every((_, index) =>
+        checks[index] === true || evaluation.results[index]?.satisfied === true,
+      ),
     );
+    const selfVerified = allTasksVerified && Boolean(progress?.answerCorrect);
     const complete = evaluation.complete || selfVerified;
     if (!level || !complete) {
       return { firstCompletion: false, complete, campaignComplete: this.state.campaignComplete };
