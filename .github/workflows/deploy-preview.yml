@@ -1,9 +1,9 @@
-name: Deploy branch preview to GitHub Pages
+name: Deploy Tilde to GitHub Pages
 
 on:
   push:
     branches:
-      - design/terminal-first-refresh
+      - main
   workflow_dispatch:
 
 permissions:
@@ -22,7 +22,7 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout preview branch
+      - name: Checkout main branch
         uses: actions/checkout@v4
 
       - name: Set up Node.js
@@ -48,6 +48,6 @@ jobs:
         with:
           path: dist
 
-      - name: Deploy preview
+      - name: Deploy site
         id: deployment
         uses: actions/deploy-pages@v4
