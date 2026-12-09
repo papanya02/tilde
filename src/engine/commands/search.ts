@@ -137,134 +137,63 @@ export const find: Command = {
   },
 };
 
-interface GrepOptions {
-  ignoreCase: boolean;
-  lineNumbers: boolean;
-  recursive: boolean;
-  invert: boolean;
-  filesOnly: boolean;
-}
-
-function grepFile(
-  ctx: CommandContext,
-  file: string,
-  pattern: RegExp,
-  options: GrepOptions,
-  showPrefix: boolean,
-): { out: string; error?: string; matched: boolean } {
-  try {
-    const read = ctx.vfs.readFile(file, ctx.identity, ctx.shell.cwd, ctx.shell.home);
-    ctx.emit({ type: "file-read", path: read.path });
-    const lines = read.node.content.split("\n");
-    if (lines[lines.length - 1] === "") lines.pop();
-    let out = "";
-    let matched = false;
-    lines.forEach((line, index) => {
-      const isMatch = pattern.test(line);
-      pattern.lastIndex = 0;
-      if (options.invert ? isMatch : !isMatch) return;
-      matched = true;
-      if (options.filesOnly) return;
-      const pieces: string[] = [];
-      if (showPrefix) pieces.push(file);
-      if (options.lineNumbers) pieces.push(String(index + 1));
-      pieces.push(line);
-      out += pieces.join(":") + "\n";
+interface GrepOptions { ignoreCase:boolean; lineNumbers:boolean; recursive:boolean; invert:boolean; filesOnly:boolean; quiet:boolean; }
+function grepFile(ctx:CommandContext,file:string,patterns:RegExp[],options:GrepOptions,showPrefix:boolean):{out:string;error?:string;matched:boolean}{
+  try{
+    const read=ctx.vfs.readFile(file,ctx.identity,ctx.shell.cwd,ctx.shell.home);ctx.emit({type:"file-read",path:read.path});
+    const lines=read.node.content.split("\n");if(lines[lines.length-1]==="")lines.pop();
+    let out="",matched=false;
+    lines.forEach((line,index)=>{
+      const hit=patterns.some(pattern=>{pattern.lastIndex=0;return pattern.test(line);});
+      if(options.invert?!hit:!hit)return;matched=true;
+      if(options.quiet)return;
+      if(options.filesOnly){out=file+"\n";return;}
+      out+=(showPrefix?file+":":"")+(options.lineNumbers?(index+1)+":":"")+line+"\n";
     });
-    if (options.filesOnly && matched) out = file + "\n";
-    return { out, matched };
-  } catch (error) {
-    return {
-      out: "",
-      matched: false,
-      error: fsFail("grep", file, error).stderr,
-    };
-  }
+    return {out,matched};
+  }catch(error){return {out:"",matched:false,error:fsFail("grep",file,error).stderr};}
 }
-
-export const grep: Command = {
-  name: "grep",
-  usage: "grep [-i] [-n] [-r] [-v] [-l] pattern [file ...]",
-  description: "Search text for lines matching a pattern.",
-  run(ctx, args) {
-    const options: GrepOptions = {
-      ignoreCase: false,
-      lineNumbers: false,
-      recursive: false,
-      invert: false,
-      filesOnly: false,
-    };
-    let i = 0;
-    for (; i < args.length; i++) {
-      const arg = args[i];
-      if (arg === "--") {
-        i++;
-        break;
+export const grep:Command={
+  name:"grep",usage:"grep [-iqnrvl] [-f pattern-file] pattern [file ...]",description:"Search text for lines matching one or more patterns.",
+  run(ctx,args){
+    const options:GrepOptions={ignoreCase:false,lineNumbers:false,recursive:false,invert:false,filesOnly:false,quiet:false};
+    let patternFile:string|undefined,i=0;
+    for(;i<args.length;i++){
+      const arg=args[i];if(arg==="--"){i++;break;}if(!arg.startsWith("-")||arg==="-")break;
+      for(const flag of arg.slice(1)){
+        if(flag==="i")options.ignoreCase=true;else if(flag==="n")options.lineNumbers=true;else if(flag==="r"||flag==="R")options.recursive=true;else if(flag==="v")options.invert=true;else if(flag==="l")options.filesOnly=true;else if(flag==="q")options.quiet=true;
+        else if(flag==="f"){patternFile=args[++i];if(!patternFile)return fail("grep: option requires an argument -- 'f'");break;}
+        else return fail("grep: invalid option -- '"+flag+"'");
       }
-      if (!arg.startsWith("-") || arg === "-") break;
-      for (const ch of arg.slice(1)) {
-        if (ch === "i") options.ignoreCase = true;
-        else if (ch === "n") options.lineNumbers = true;
-        else if (ch === "r" || ch === "R") options.recursive = true;
-        else if (ch === "v") options.invert = true;
-        else if (ch === "l") options.filesOnly = true;
-        else return simpleError(`grep: invalid option -- '${ch}'`);
+      if(patternFile){i++;break;}
+    }
+    let patternTexts:string[];
+    if(patternFile){
+      let source:string;
+      if(patternFile==="/dev/stdin")source=ctx.stdin;
+      else{try{source=ctx.vfs.readFile(patternFile,ctx.identity,ctx.shell.cwd,ctx.shell.home).node.content;}catch(error){return fsFail("grep",patternFile,error);}}
+      patternTexts=source.split("\n").filter(Boolean);
+    }else{if(args[i]===undefined)return fail("usage: grep [-iqnrvl] [-f pattern-file] pattern [file ...]");patternTexts=[args[i++]];}
+    let patterns:RegExp[];try{patterns=patternTexts.map(value=>new RegExp(value,options.ignoreCase?"i":""));}catch{return fail("grep: Invalid regular expression");}
+    const files=args.slice(i);
+    if(!files.length){
+      const lines=ctx.stdin.split("\n");if(lines[lines.length-1]==="")lines.pop();let out="",matched=false;
+      for(let index=0;index<lines.length;index++){
+        const hit=patterns.some(pattern=>{pattern.lastIndex=0;return pattern.test(lines[index]);});
+        if(options.invert?!hit:!hit){matched=true;if(options.quiet)break;if(!options.filesOnly)out+=(options.lineNumbers?(index+1)+":":"")+lines[index]+"\n";}
       }
+      return {stdout:out,code:matched?0:1};
     }
-    const patternText = args[i++];
-    if (patternText === undefined) return fail("usage: grep [-inrvl] pattern [file ...]");
-    let pattern: RegExp;
-    try {
-      pattern = new RegExp(patternText, options.ignoreCase ? "i" : "");
-    } catch {
-      return fail(`grep: Invalid regular expression`);
+    let stdout="",stderr="",anyMatch=false;
+    const searchOne=(file:string,prefix:boolean)=>{const result=grepFile(ctx,file,patterns,options,prefix);stdout+=result.out;if(result.error)stderr+=result.error;anyMatch=anyMatch||result.matched;};
+    for(const file of files){
+      if(options.recursive){
+        try{const resolved=ctx.vfs.resolve(file,ctx.identity,ctx.shell.cwd,ctx.shell.home);if(resolved.node.type==="dir")ctx.vfs.walk(file,ctx.identity,ctx.shell.cwd,ctx.shell.home,(node,path)=>{if(node.type==="file"&&(!options.quiet||!anyMatch))searchOne(path,true);});else searchOne(file,files.length>1);}
+        catch(error){stderr+=fsFail("grep",file,error).stderr;}
+      }else searchOne(file,files.length>1);
+      if(options.quiet&&anyMatch)break;
     }
-    const files = args.slice(i);
-    if (files.length === 0) {
-      const lines = ctx.stdin.split("\n");
-      if (lines[lines.length - 1] === "") lines.pop();
-      let out = "";
-      lines.forEach((line, index) => {
-        const matched = pattern.test(line);
-        pattern.lastIndex = 0;
-        if (options.invert ? matched : !matched) return;
-        out += `${options.lineNumbers ? `${index + 1}:` : ""}${line}\n`;
-      });
-      return { stdout: out, code: out ? 0 : 1 };
-    }
-
-    let stdout = "";
-    let stderr = "";
-    let anyMatch = false;
-    const search = (file: string, showPrefix: boolean) => {
-      const result = grepFile(ctx, file, pattern, options, showPrefix);
-      stdout += result.out;
-      if (result.error) stderr += result.error;
-      anyMatch = anyMatch || result.matched;
-    };
-    for (const file of files) {
-      if (!options.recursive) {
-        search(file, files.length > 1);
-        continue;
-      }
-      try {
-        const resolved = ctx.vfs.resolve(file, ctx.identity, ctx.shell.cwd, ctx.shell.home);
-        if (resolved.node.type === "dir") {
-          ctx.vfs.walk(file, ctx.identity, ctx.shell.cwd, ctx.shell.home, (node, fullPath) => {
-            if (node.type === "file") search(fullPath, true);
-          });
-        } else {
-          search(file, files.length > 1);
-        }
-      } catch (error) {
-        stderr += fsFail("grep", file, error).stderr;
-      }
-    }
-    return {
-      stdout,
-      stderr,
-      code: stderr ? 2 : anyMatch ? 0 : 1,
-    };
+    return {stdout:options.quiet?"":stdout,stderr,code:stderr?2:anyMatch?0:1};
   },
 };
 
