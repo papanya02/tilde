@@ -296,6 +296,6 @@ function ScenarioTerminal({ lifecycle, onChange, progress }: { lifecycle: Missio
 }
 
 function ReportForm({ mission, report, onSubmit }: { mission: Mission; report: Record<string, string>; onSubmit: (event: React.FormEvent<HTMLFormElement>) => void }) {
-  const fields = mission.id === "broken-systems-01" ? ["account", "findings", "recommendedAction"] : mission.id === "broken-systems-02" ? ["rootCause", "configurationChange", "verification"] : ["summary", "account", "source", "timeline", "evidence", "attackSequence", "containment", "remediation"];
+  const fields = mission.id === "case-files-01" ? ["suspect", "reasoning"] : mission.id === "broken-systems-01" ? ["account", "findings", "recommendedAction"] : mission.id === "broken-systems-02" ? ["rootCause", "configurationChange", "verification"] : ["summary", "account", "source", "timeline", "evidence", "attackSequence", "containment", "remediation"];
   return <form className="academy-report" onSubmit={onSubmit}><div className="section-head"><span className="section-label">{mission.id === "broken-systems-03" ? "INCIDENT REPORT" : "MISSION REPORT"}</span></div>{fields.map((field) => <label key={field}>{field.replace(/([A-Z])/g, " $1")}<textarea name={field} defaultValue={report[field] ?? ""} required /></label>)}<button type="submit">submit verified report</button></form>;
 }
