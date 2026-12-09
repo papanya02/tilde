@@ -5,7 +5,7 @@ import type { StorageAdapter } from "../persistence/Storage";
 export const ACADEMY_SAVE_KEY = "tilde.academy.v1";
 export const ACADEMY_SAVE_VERSION = 1;
 export interface AcademySave { version: number; completed: string[]; unlocked: string[]; runtimes: Record<string, Runtime>; lastMission?: string; }
-function fresh(): AcademySave { return { version: ACADEMY_SAVE_VERSION, completed: [], unlocked: [MISSIONS[0].id], runtimes: {} }; }
+function fresh(): AcademySave { return { version: ACADEMY_SAVE_VERSION, completed: [], unlocked: MISSIONS.filter((mission) => mission.prerequisites.length === 0).map((mission) => mission.id), runtimes: {} }; }
 
 export class AcademyProgress {
   state: AcademySave;
@@ -26,7 +26,7 @@ export class AcademyProgress {
   addEvidence(id: string, evidence: Omit<Evidence, "missionId" | "observedAt"> | Evidence): void { const runtime = this.start(id); if (!runtime.evidence.some((item) => item.id === evidence.id)) runtime.evidence.push("observedAt" in evidence ? evidence : { ...evidence, missionId: id, observedAt: Date.now() }); this.persist(); }
   setObjective(id: string, objectiveId: string, status: ObjectiveStatus): boolean { const runtime = this.start(id); if (runtime.objectiveStatus[objectiveId] === status) return false; runtime.objectiveStatus[objectiveId] = status; this.persist(); return this.completeIfReady(id); }
   completeIfReady(id: string): boolean { const mission = MISSIONS.find((item) => item.id === id); if (!mission) return false; const runtime = this.runtime(id); const ready = mission.objectives.filter((item) => item.required !== false).every((item) => runtime.objectiveStatus[item.id] === "completed"); if (!ready || this.isCompleted(id)) return false; this.state.completed.push(id); runtime.status = "completed"; for (const candidate of MISSIONS) if (candidate.prerequisites.every((pre) => this.isCompleted(pre)) && !this.state.unlocked.includes(candidate.id)) this.state.unlocked.push(candidate.id); this.persist(); return true; }
-  resetMission(id: string): void { delete this.state.runtimes[id]; this.state.completed = this.state.completed.filter((item) => item !== id); this.state.unlocked = MISSIONS.filter((mission) => mission.prerequisites.every((pre) => this.isCompleted(pre))).map((mission) => mission.id); if (!this.state.unlocked.length) this.state.unlocked = [MISSIONS[0].id]; this.persist(); }
+  resetMission(id: string): void { delete this.state.runtimes[id]; this.state.completed = this.state.completed.filter((item) => item !== id); this.state.unlocked = MISSIONS.filter((mission) => mission.prerequisites.every((pre) => this.isCompleted(pre))).map((mission) => mission.id); if (!this.state.unlocked.length) this.state.unlocked = MISSIONS.filter((mission) => mission.prerequisites.length === 0).map((mission) => mission.id); this.persist(); }
   resetCampaign(): void { this.state = fresh(); this.persist(); }
   completedCount(): number { return this.state.completed.length; }
 }
