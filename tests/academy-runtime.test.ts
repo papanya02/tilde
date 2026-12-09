@@ -6,6 +6,17 @@ import { createMissionLifecycle } from "../src/academy/missions/MissionLifecycle
 
 function report(values: Record<string, string>): Record<string, string> { return values; }
 describe("Academy browser simulation runtime", () => {
+  it("boots the original Clmystery corpus as an isolated admin investigation", () => {
+    const runtime = new BrowserSimulationRuntime("case-files-01", "clmystery");
+    runtime.start();
+    expect(runtime.executeCommand("whoami").output).toBe("admin\n");
+    expect(runtime.executeCommand("cd /home/admin/clmystery").code).toBe(0);
+    expect(runtime.executeCommand("ls").output).toContain("mystery");
+    expect(runtime.executeCommand("cat instructions").output).toContain("mystery");
+    expect(runtime.executeCommand("cat solution").code).not.toBe(0);
+    expect(runtime.executeCommand('echo "not a suspect" | md5sum | grep -qif /dev/stdin encoded').code).toBe(1);
+    runtime.dispose();
+  });
   it("creates isolated scenario filesystems and resets deterministically", () => {
     const first = new BrowserSimulationRuntime("broken-systems-01", "forgotten-account"); first.start();
     expect(first.executeCommand("cat /home/backup-old/.config/backup-agent.conf").output).toContain("legacy-monthly");

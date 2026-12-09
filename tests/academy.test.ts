@@ -5,7 +5,8 @@ import { MISSIONS } from "../src/academy/catalog";
 
 describe("Academy foundation", () => {
   it("registers the three Broken Systems missions with prerequisites", () => {
-    expect(MISSIONS).toHaveLength(3);
+    expect(MISSIONS.filter((mission) => mission.packId === "broken-systems")).toHaveLength(3);
+    expect(MISSIONS.some((mission) => mission.id === "case-files-01")).toBe(true);
     expect(MISSIONS[1].prerequisites).toEqual([MISSIONS[0].id]);
     expect(MISSIONS[2].prerequisites).toEqual([MISSIONS[1].id]);
   });

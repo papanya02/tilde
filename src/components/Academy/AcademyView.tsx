@@ -59,7 +59,9 @@ export function AcademyView({ academyProgress, terminalProgress, onOpenLegacy }:
   const [activeDomain, setActiveDomain] = useState<AcademyDomain | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const selected = selectedId ? MISSIONS.find((mission) => mission.id === selectedId) ?? null : null;
-  const linuxPack = MISSION_PACKS.find((pack) => pack.domain === "linux");
+  const linuxPack = MISSION_PACKS.find((pack) => pack.id === "broken-systems");
+  const caseFilesPack = MISSION_PACKS.find((pack) => pack.id === "case-files");
+  const caseFilesMissions = MISSIONS.filter((mission) => mission.packId === "case-files");
   const legacyCompleted = terminalProgress.completedCount();
   const legacyPercent = Math.round((legacyCompleted / LEVELS.length) * 100);
 
@@ -148,7 +150,7 @@ export function AcademyView({ academyProgress, terminalProgress, onOpenLegacy }:
             <section className="academy-path-section">
               <div className="academy-section-heading">
                 <div><span className="eyebrow">LINUX LEARNING PATH</span><h2>Available programs</h2></div>
-                <span className="academy-section-note">2 TRAINING PROGRAMS</span>
+                <span className="academy-section-note">3 TRAINING PROGRAMS</span>
               </div>
               <div className="academy-path-grid">
                 <article className="academy-path-card">
@@ -168,12 +170,12 @@ export function AcademyView({ academyProgress, terminalProgress, onOpenLegacy }:
                   <h2>{linuxPack?.title ?? "BROKEN SYSTEMS"}</h2>
                   <p>{linuxPack?.description ?? "Linux and infrastructure investigation scenarios."}</p>
                   <div className="academy-path-progress">
-                    <div><strong>{academyProgress.completedCount()}/{MISSIONS.length}</strong><span>MISSIONS COMPLETED</span></div>
-                    <div className="academy-mini-progress"><i style={{ width: Math.round((academyProgress.completedCount() / MISSIONS.length) * 100) + "%" }} /></div>
+                    <div><strong>{MISSIONS.filter((mission) => mission.packId === "broken-systems" && academyProgress.isCompleted(mission.id)).length}/{MISSIONS.filter((mission) => mission.packId === "broken-systems").length}</strong><span>MISSIONS COMPLETED</span></div>
+                    <div className="academy-mini-progress"><i style={{ width: Math.round((MISSIONS.filter((mission) => mission.packId === "broken-systems" && academyProgress.isCompleted(mission.id)).length / Math.max(1, MISSIONS.filter((mission) => mission.packId === "broken-systems").length)) * 100) + "%" }} /></div>
                   </div>
                   <div className="academy-path-tags"><span>3 MISSIONS</span><span>INVESTIGATION</span><span>EVIDENCE</span></div>
                   <div className="academy-mission-list">
-                    {MISSIONS.map((mission, index) => {
+                    {MISSIONS.filter((mission) => mission.packId === "broken-systems").map((mission, index) => {
                       const unlocked = academyProgress.isUnlocked(mission.id);
                       const completed = academyProgress.isCompleted(mission.id);
                       return (
@@ -183,6 +185,27 @@ export function AcademyView({ academyProgress, terminalProgress, onOpenLegacy }:
                           <span className="academy-track-mission-state">{completed ? "DONE" : unlocked ? "OPEN →" : "LOCKED"}</span>
                         </button>
                       );
+                    })}
+                  </div>
+                </article>
+                <article className="academy-path-card academy-path-card-secondary case-files-card">
+                  <div className="academy-path-meta"><span>FORENSICS / BEGINNER</span><span className="academy-path-state">PLAYABLE</span></div>
+                  <h2>{caseFilesPack?.title ?? "CASE FILES"}</h2>
+                  <p>{caseFilesPack?.description ?? "Command-line forensic investigations."}</p>
+                  <div className="academy-path-progress">
+                    <div><strong>{caseFilesMissions.filter((mission) => academyProgress.isCompleted(mission.id)).length}/{caseFilesMissions.length}</strong><span>CASES COMPLETED</span></div>
+                    <div className="academy-mini-progress"><i style={{ width: Math.round((caseFilesMissions.filter((mission) => academyProgress.isCompleted(mission.id)).length / Math.max(1, caseFilesMissions.length)) * 100) + "%" }} /></div>
+                  </div>
+                  <div className="academy-path-tags"><span>REAL EVIDENCE ARCHIVE</span><span>GREP</span><span>20 MIN</span></div>
+                  <div className="academy-mission-list">
+                    {caseFilesMissions.map((mission, index) => {
+                      const unlocked = academyProgress.isUnlocked(mission.id);
+                      const completed = academyProgress.isCompleted(mission.id);
+                      return <button className="academy-track-mission" key={mission.id} disabled={!unlocked} onClick={() => setSelectedId(mission.id)}>
+                        <span className={"academy-track-mission-index " + (completed ? "done" : "")}>{completed ? "✓" : String(index + 1).padStart(2, "0")}</span>
+                        <span className="academy-track-mission-name"><strong>{mission.title}</strong><small>{mission.estimatedMinutes} MIN · {mission.difficulty.toUpperCase()}</small></span>
+                        <span className="academy-track-mission-state">{completed ? "DONE" : unlocked ? "OPEN →" : "LOCKED"}</span>
+                      </button>;
                     })}
                   </div>
                 </article>
@@ -273,6 +296,6 @@ function ScenarioTerminal({ lifecycle, onChange, progress }: { lifecycle: Missio
 }
 
 function ReportForm({ mission, report, onSubmit }: { mission: Mission; report: Record<string, string>; onSubmit: (event: React.FormEvent<HTMLFormElement>) => void }) {
-  const fields = mission.id === "broken-systems-01" ? ["account", "findings", "recommendedAction"] : mission.id === "broken-systems-02" ? ["rootCause", "configurationChange", "verification"] : ["summary", "account", "source", "timeline", "evidence", "attackSequence", "containment", "remediation"];
+  const fields = mission.id === "case-files-01" ? ["suspect", "reasoning"] : mission.id === "broken-systems-01" ? ["account", "findings", "recommendedAction"] : mission.id === "broken-systems-02" ? ["rootCause", "configurationChange", "verification"] : ["summary", "account", "source", "timeline", "evidence", "attackSequence", "containment", "remediation"];
   return <form className="academy-report" onSubmit={onSubmit}><div className="section-head"><span className="section-label">{mission.id === "broken-systems-03" ? "INCIDENT REPORT" : "MISSION REPORT"}</span></div>{fields.map((field) => <label key={field}>{field.replace(/([A-Z])/g, " $1")}<textarea name={field} defaultValue={report[field] ?? ""} required /></label>)}<button type="submit">submit verified report</button></form>;
 }

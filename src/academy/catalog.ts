@@ -58,8 +58,32 @@ export const BROKEN_SYSTEMS_MISSIONS: Mission[] = [
     debrief: { whatHappened: "Repeated password attempts against deploy were followed by a successful login, sudo escalation and a remote bootstrap command.", whyItMatters: "Correlated authentication and privilege events reveal attack sequence rather than isolated alerts.", detection: "Centralize SSH and sudo telemetry, alert on distributed failures and new source addresses.", remediation: "Contain the account, rotate credentials, review authorized access and require stronger authentication controls." },
   },
 ];
-export const MISSION_PACKS: MissionPack[] = [BROKEN_SYSTEMS_PACK];
-export const MISSIONS: Mission[] = BROKEN_SYSTEMS_MISSIONS;
-export const CAMPAIGNS: Campaign[] = [{ id: "academy-foundation", title: "TILDE Academy", summary: "Structured browser-first security investigations.", packIds: [BROKEN_SYSTEMS_PACK.id] }];
+
+export const CASE_FILES_PACK: MissionPack = {
+  id: "case-files", title: "CASE FILES", summary: "Command-line forensic investigations",
+  description: "Investigate the original Clmystery evidence archive. Search records, correlate clues and verify your conclusion from the terminal.",
+  domain: "linux", difficulty: "beginner", estimatedMinutes: 20,
+  learningOutcomes: ["Navigate a large evidence archive from the shell", "Search and correlate unstructured text with grep and pipelines", "Verify an investigation result against encoded evidence"],
+  missionIds: ["case-files-01"], version: "1.0.0", contentVersion: "1",
+};
+export const CASE_FILES_MISSIONS: Mission[] = [{
+  id: "case-files-01", packId: "case-files", title: "The Command Line Murders",
+  briefing: "A murder has taken place in Terminal City. The TCPD has handed you a large archive of reports, interviews, people, streets, vehicles and membership records. You are the investigator. Work entirely from the command line, follow the clues, identify the perpetrator and verify your conclusion against the encoded answer file. You have 20 minutes. No sudo access.",
+  difficulty: "beginner", estimatedMinutes: 20, tags: ["forensics", "grep", "pipelines", "investigation"], prerequisites: [], environment: "browser-simulation", scenarioId: "clmystery",
+  objectives: [
+    { id: "identity", type: "command-observed", description: "Confirm the investigator account", config: { commands: ["whoami"] } },
+    { id: "instructions", type: "command-observed", description: "Read the case instructions", config: { commands: ["cat instructions"] } },
+    { id: "evidence-search", type: "command-observed", description: "Search the evidence archive for marked clues", config: { commands: ["grep -R CLUE mystery"] } },
+    { id: "answer-check", type: "command-observed", description: "Verify your suspect against the encoded answer list", config: { commands: ["grep -qif /dev/stdin encoded"] } },
+    { id: "case-report", type: "report-submitted", description: "Submit the suspect and explain which evidence led to your conclusion", config: { minimumLength: 30, fields: ["suspect", "reasoning"] } },
+  ],
+  hints: ["Start with pwd, ls -la and cat instructions. The actual evidence is inside mystery/.", "The word CLUE in uppercase marks relevant evidence. grep -R can search the archive recursively.", "Use grep, sort, uniq, cut, sed, head, tail and pipelines to narrow large records. Hints are available as hint1 through hint8 in the case root.", "Verify a suspect with: echo \"Suspect Name\" | md5sum | grep -qif /dev/stdin encoded. A successful match returns exit code 0."],
+  completionPolicy: "all-required",
+  debrief: { whatHappened: "The case archive contains the full investigation trail. The correct suspect can be verified locally against the original encoded answer list.", whyItMatters: "Large forensic collections are rarely solved by opening files one by one. Efficient shell searches and reproducible verification are essential investigative skills.", detection: "Preserve the original evidence, search for marked clues, correlate independent records and document the chain of reasoning.", remediation: "Submit a concise case report that names the suspect and cites the evidence trail used to reach the conclusion." },
+}];
+
+export const MISSION_PACKS: MissionPack[] = [BROKEN_SYSTEMS_PACK, CASE_FILES_PACK];
+export const MISSIONS: Mission[] = [...BROKEN_SYSTEMS_MISSIONS, ...CASE_FILES_MISSIONS];
+export const CAMPAIGNS: Campaign[] = [{ id: "academy-foundation", title: "TILDE Academy", summary: "Structured browser-first security investigations.", packIds: [BROKEN_SYSTEMS_PACK.id, CASE_FILES_PACK.id] }];
 export function getPack(id: string): MissionPack | undefined { return MISSION_PACKS.find((pack) => pack.id === id); }
 export function getMission(id: string): Mission | undefined { return MISSIONS.find((mission) => mission.id === id); }

@@ -19,6 +19,7 @@ describe("Academy learning paths", () => {
   it("places the existing 16-level Linux Fundamentals campaign alongside Academy packs", () => {
     expect(LEVELS).toHaveLength(16);
     expect(MISSION_PACKS.some((pack) => pack.domain === "linux")).toBe(true);
-    expect(MISSIONS).toHaveLength(3);
+    expect(MISSIONS).toHaveLength(4);
+    expect(MISSION_PACKS.some((pack) => pack.id === "case-files")).toBe(true);
   });
 });

@@ -564,7 +564,7 @@ export const help: Command = {
     const names = Object.keys(ctx.registry).sort();
     const groups: [string, string[]][] = [
       ["NAVIGATION", ["pwd", "cd", "ls", "find"]],
-      ["FILES", ["cat", "touch", "mkdir", "cp", "mv", "rm", "head", "tail", "wc", "stat", "file", "chmod", "chown"]],
+      ["FILES", ["cat", "touch", "mkdir", "cp", "mv", "rm", "head", "tail", "wc", "md5sum", "stat", "file", "chmod", "chown"]],
       ["TEXT", ["grep", "sort", "uniq", "cut", "sed", "echo", "xxd"]],
       ["SYSTEM", ["whoami", "id", "groups", "getent", "uname", "hostname", "ps", "env", "export", "history"]],
       ["ADMIN", ["systemctl", "journalctl", "crontab"]],
