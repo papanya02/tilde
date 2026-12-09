@@ -6,7 +6,15 @@ import type { UserManager } from "../../../engine/users/UserManager";
 
 // The original text corpus is bundled into the static app at build time.
 // The upstream solution file is intentionally not exposed in the player filesystem.
-const upstreamFiles = import.meta.glob<string>("../../../../vendor/clmystery/**/*", { eager: true, query: "?raw", import: "default" });
+const upstreamFiles = import.meta.glob<string>([
+  "../../../../vendor/clmystery/README.md",
+  "../../../../vendor/clmystery/LICENSE.md",
+  "../../../../vendor/clmystery/instructions",
+  "../../../../vendor/clmystery/cheatsheet.md",
+  "../../../../vendor/clmystery/encoded",
+  "../../../../vendor/clmystery/hint*",
+  "../../../../vendor/clmystery/mystery/**/*",
+], { eager: true, query: "?raw", import: "default" });
 
 function addAdmin(users: UserManager): void {
   users.addGroupRecord({ name: "admin", gid: 1001, members: ["admin"] });
