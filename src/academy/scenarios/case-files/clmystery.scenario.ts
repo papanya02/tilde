@@ -15,6 +15,7 @@ function addAdmin(users: UserManager): void {
 
 function createCaseFilesystem(users: UserManager): VDirNode {
   const root = createBaseFilesystem({ users, currentUser: "admin", motd: "TERMINAL CITY POLICE DEPARTMENT\nCASE FILE ACCESS / READ-ONLY EVIDENCE SNAPSHOT\nNo sudo access. All investigation work is recorded locally.\n" });
+  ensureDir(root, "/home/admin", { owner: "admin", group: "admin", mode: 0o700 });
   const workspace = "/home/admin/clmystery";
   ensureDir(root, workspace, { owner: "admin", group: "admin", mode: 0o755 });
   for (const [assetPath, content] of Object.entries(upstreamFiles)) {
