@@ -150,7 +150,7 @@ export function AcademyView({ academyProgress, terminalProgress, onOpenLegacy }:
             <section className="academy-path-section">
               <div className="academy-section-heading">
                 <div><span className="eyebrow">LINUX LEARNING PATH</span><h2>Available programs</h2></div>
-                <span className="academy-section-note">2 TRAINING PROGRAMS</span>
+                <span className="academy-section-note">3 TRAINING PROGRAMS</span>
               </div>
               <div className="academy-path-grid">
                 <article className="academy-path-card">
