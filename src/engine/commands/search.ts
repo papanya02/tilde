@@ -145,7 +145,7 @@ function grepFile(ctx:CommandContext,file:string,patterns:RegExp[],options:GrepO
     let out="",matched=false;
     lines.forEach((line,index)=>{
       const hit=patterns.some(pattern=>{pattern.lastIndex=0;return pattern.test(line);});
-      if(options.invert?!hit:!hit)return;matched=true;
+      if(options.invert?hit:!hit)return;matched=true;
       if(options.quiet)return;
       if(options.filesOnly){out=file+"\n";return;}
       out+=(showPrefix?file+":":"")+(options.lineNumbers?(index+1)+":":"")+line+"\n";
@@ -180,7 +180,7 @@ export const grep:Command={
       const lines=ctx.stdin.split("\n");if(lines[lines.length-1]==="")lines.pop();let out="",matched=false;
       for(let index=0;index<lines.length;index++){
         const hit=patterns.some(pattern=>{pattern.lastIndex=0;return pattern.test(lines[index]);});
-        if(options.invert?!hit:!hit){matched=true;if(options.quiet)break;if(!options.filesOnly)out+=(options.lineNumbers?(index+1)+":":"")+lines[index]+"\n";}
+        if(options.invert?hit:!hit){matched=true;if(options.quiet)break;if(!options.filesOnly)out+=(options.lineNumbers?(index+1)+":":"")+lines[index]+"\n";}
       }
       return {stdout:out,code:matched?0:1};
     }
