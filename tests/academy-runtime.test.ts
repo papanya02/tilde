@@ -9,7 +9,7 @@ describe("Academy browser simulation runtime", () => {
   it("boots the original Clmystery corpus as an isolated admin investigation", () => {
     const runtime = new BrowserSimulationRuntime("case-files-01", "clmystery");
     runtime.start();
-    expect(runtime.executeCommand("whoami").output).toBe("admin\\n");
+    expect(runtime.executeCommand("whoami").output).toBe("admin\n");
     expect(runtime.executeCommand("cd /home/admin/clmystery").code).toBe(0);
     expect(runtime.executeCommand("ls").output).toContain("mystery");
     expect(runtime.executeCommand("cat instructions").output).toContain("mystery");
