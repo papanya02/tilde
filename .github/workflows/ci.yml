@@ -1,0 +1,30 @@
+name: TILDE CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [feat/playable-clmystery-case-files]
+
+permissions:
+  contents: read
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository and scenario submodules
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Run unit tests
+        run: npm test
+      - name: Type-check and build
+        run: npm run build
