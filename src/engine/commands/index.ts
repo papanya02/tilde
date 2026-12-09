@@ -40,6 +40,7 @@ import {
 } from "./system";
 import { gunzip, gzip, tar } from "./archive";
 import { git } from "./git";
+import { md5sum } from "./md5sum";
 
 const list: Command[] = [
   pwd,
@@ -86,6 +87,7 @@ const list: Command[] = [
   gzip,
   gunzip,
   git,
+  md5sum,
   env,
   exportCommand,
   history,
