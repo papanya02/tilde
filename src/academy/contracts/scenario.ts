@@ -7,6 +7,7 @@ export interface ScenarioDefinition {
   missionId: string;
   name: string;
   description: string;
+  loginUser?: string;
   createUsers: (users: UserManager) => void;
   createFilesystem: (users: UserManager) => VDirNode;
   createSystem: (users: UserManager) => VirtualSystem;
