@@ -22,14 +22,14 @@ export class BrowserSimulationRuntime {
   start(): void {
     const scenario = getScenario(this.scenarioId); if (!scenario) throw new Error(`Unknown scenario: ${this.scenarioId}`);
     this.loaded = loadScenario(scenario); this.commands = [];
-    const user = this.loaded.users.getUser("tilde"); if (!user) throw new Error("Scenario user tilde is missing");
+    const user = this.loaded.users.getUser(scenario.loginUser ?? "tilde"); if (!user) throw new Error(`Scenario user ${scenario.loginUser ?? "tilde"} is missing`);
     this.shell = new Shell({ vfs: this.loaded.vfs, users: this.loaded.users, user, system: this.loaded.system, home: user.home, history: this.history });
     this.status = "running"; this.emit("runtime.started", { status: "running" });
   }
   restore(snapshot: RuntimeSnapshot): void {
     const scenario = getScenario(this.scenarioId); if (!scenario) throw new Error(`Unknown scenario: ${this.scenarioId}`);
     this.loaded = loadScenario(scenario); this.loaded.vfs.root = snapshot.fs; this.loaded.system = snapshot.system; this.history = snapshot.commandHistory; this.commands = snapshot.commands ?? [];
-    const user = this.loaded.users.getUser("tilde")!; this.shell = new Shell({ vfs: this.loaded.vfs, users: this.loaded.users, user, system: this.loaded.system, home: user.home, history: this.history }); this.status = snapshot.status === "completed" ? "completed" : "running";
+    const user = this.loaded.users.getUser(scenario.loginUser ?? "tilde")!; this.shell = new Shell({ vfs: this.loaded.vfs, users: this.loaded.users, user, system: this.loaded.system, home: user.home, history: this.history }); this.status = snapshot.status === "completed" ? "completed" : "running";
   }
   stop(): void { if (this.status === "idle") return; this.status = "stopped"; this.emit("runtime.stopped", { status: "stopped" }); }
   reset(): void { this.history = []; this.start(); this.emit("runtime.reset", { status: "running" }); }
