@@ -22,7 +22,7 @@ describe("shell execution", () => {
   it("computes standard MD5 checksums for piped input", () => {
     const { shell } = shellFor();
     const result = shell.run("echo -n hello | md5sum");
-    expect(result.output).toBe("5d41402abc4b2a76b9719d911017c592  -\\n");
+    expect(result.output).toBe("5d41402abc4b2a76b9719d911017c592  -\n");
     expect(result.code).toBe(0);
   });
 
