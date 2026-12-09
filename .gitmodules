@@ -1,0 +1,3 @@
+[submodule "vendor/clmystery"]
+	path = vendor/clmystery
+	url = https://github.com/veltman/clmystery.git
