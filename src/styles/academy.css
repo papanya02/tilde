@@ -199,3 +199,33 @@
   background: #31583c;
   border: 2px solid #050a07;
 }
+
+
+/* The global app intentionally locks body scrolling for the terminal shell.
+   Academy screens therefore own a viewport-sized scroll container. */
+.academy-screen.academy-home,
+.academy-workspace {
+  box-sizing: border-box;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  max-height: 100dvh;
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+  touch-action: pan-y;
+  scrollbar-width: thin;
+  scrollbar-color: #31583c #050a07;
+}
+
+.academy-screen.academy-home {
+  padding-bottom: max(24px, env(safe-area-inset-bottom));
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .academy-screen.academy-home,
+  .academy-workspace {
+    scrollbar-gutter: stable;
+  }
+}
