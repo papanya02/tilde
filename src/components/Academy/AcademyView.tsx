@@ -171,7 +171,7 @@ export function AcademyView({ academyProgress, terminalProgress, onOpenLegacy }:
                   <p>{linuxPack?.description ?? "Linux and infrastructure investigation scenarios."}</p>
                   <div className="academy-path-progress">
                     <div><strong>{MISSIONS.filter((mission) => mission.packId === "broken-systems" && academyProgress.isCompleted(mission.id)).length}/{MISSIONS.filter((mission) => mission.packId === "broken-systems").length}</strong><span>MISSIONS COMPLETED</span></div>
-                    <div className="academy-mini-progress"><i style={{ width: Math.round((academyProgress.completedCount() / MISSIONS.length) * 100) + "%" }} /></div>
+                    <div className="academy-mini-progress"><i style={{ width: Math.round((MISSIONS.filter((mission) => mission.packId === "broken-systems" && academyProgress.isCompleted(mission.id)).length / Math.max(1, MISSIONS.filter((mission) => mission.packId === "broken-systems").length)) * 100) + "%" }} /></div>
                   </div>
                   <div className="academy-path-tags"><span>3 MISSIONS</span><span>INVESTIGATION</span><span>EVIDENCE</span></div>
                   <div className="academy-mission-list">
