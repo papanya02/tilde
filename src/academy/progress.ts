@@ -11,7 +11,7 @@ export class AcademyProgress {
   state: AcademySave;
   constructor(private storage: StorageAdapter) { this.state = this.load(); }
   private load(): AcademySave {
-    try { const parsed = JSON.parse(this.storage.getItem(ACADEMY_SAVE_KEY) ?? "null") as AcademySave; if (parsed?.version !== ACADEMY_SAVE_VERSION) return fresh(); return { ...fresh(), ...parsed, runtimes: parsed.runtimes ?? {} }; } catch { return fresh(); }
+    try { const parsed = JSON.parse(this.storage.getItem(ACADEMY_SAVE_KEY) ?? "null") as AcademySave; if (parsed?.version !== ACADEMY_SAVE_VERSION) return fresh(); return { ...fresh(), ...parsed, unlocked: [...new Set([...(parsed.unlocked ?? []), ...MISSIONS.filter((mission) => mission.prerequisites.length === 0).map((mission) => mission.id)])], runtimes: parsed.runtimes ?? {} }; } catch { return fresh(); }
   }
   persist(): void { try { this.storage.setItem(ACADEMY_SAVE_KEY, JSON.stringify(this.state)); } catch { /* storage is optional */ } }
   runtime(missionId: string): Runtime {
