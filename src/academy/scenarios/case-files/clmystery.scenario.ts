@@ -6,7 +6,7 @@ import type { UserManager } from "../../../engine/users/UserManager";
 
 // The original text corpus is bundled into the static app at build time.
 // The upstream solution file is intentionally not exposed in the player filesystem.
-const upstreamFiles = import.meta.glob<string>("../../../vendor/clmystery/**/*", { eager: true, query: "?raw", import: "default" });
+const upstreamFiles = import.meta.glob<string>("../../../../vendor/clmystery/**/*", { eager: true, query: "?raw", import: "default" });
 
 function addAdmin(users: UserManager): void {
   users.addGroupRecord({ name: "admin", gid: 1001, members: ["admin"] });
@@ -18,6 +18,7 @@ function createCaseFilesystem(users: UserManager): VDirNode {
   ensureDir(root, "/home/admin", { owner: "admin", group: "admin", mode: 0o700 });
   const workspace = "/home/admin/clmystery";
   ensureDir(root, workspace, { owner: "admin", group: "admin", mode: 0o755 });
+  putFile(root, workspace + "/UPSTREAM-NOTICE", "Original investigation materials: The Command Line Murders by Noah Veltman. Adapted for TILDE under the MIT License. See LICENSE.md for the full license text.\\n", { owner: "admin", group: "admin", mode: 0o644 });
   for (const [assetPath, content] of Object.entries(upstreamFiles)) {
     const marker = "/vendor/clmystery/";
     const markerIndex = assetPath.indexOf(marker);
