@@ -84,6 +84,6 @@ export const CASE_FILES_MISSIONS: Mission[] = [{
 
 export const MISSION_PACKS: MissionPack[] = [BROKEN_SYSTEMS_PACK, CASE_FILES_PACK];
 export const MISSIONS: Mission[] = [...BROKEN_SYSTEMS_MISSIONS, ...CASE_FILES_MISSIONS];
-export const CAMPAIGNS: Campaign[] = [{ id: "academy-foundation", title: "TILDE Academy", summary: "Structured browser-first security investigations.", packIds: [BROKEN_SYSTEMS_PACK.id] }];
+export const CAMPAIGNS: Campaign[] = [{ id: "academy-foundation", title: "TILDE Academy", summary: "Structured browser-first security investigations.", packIds: [BROKEN_SYSTEMS_PACK.id, CASE_FILES_PACK.id] }];
 export function getPack(id: string): MissionPack | undefined { return MISSION_PACKS.find((pack) => pack.id === id); }
 export function getMission(id: string): Mission | undefined { return MISSIONS.find((mission) => mission.id === id); }
